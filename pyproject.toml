@@ -1,0 +1,48 @@
+
+[project]
+name = "issei-no-game"
+version = "0.1.0"
+description = "A Japanese finger-counting game for Palmimo"
+requires-python = ">=3.12"
+dependencies = [
+    "faster-whisper>=1.2.1",
+    "mediapipe>=1.3.0",
+    "onnxruntime>=1.32.0",
+    "opencv-python>=5.1.0.95",
+    "palmimo-sdk[face,speech,voice]>=0.1.3,<0.2",
+]
+
+[project.scripts]
+issei-no-game = "issei_no_game.main:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.3,<1",
+    "mypy>=1.8,<3",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/issei_no_game"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+
+dependencies = [
+    "palmimo-sdk[face,speech,vision]>=0.1.3,<0.2",
+    "mediapipe",
+]
