@@ -64,7 +64,9 @@ def main() -> None:
     robot = RobotController()
 
     print("いっせいのゲームへようこそ！")
-    speaker.say("Palmimo: いっせいのやろう！")
+    handle = speaker.say("Palmimo: いっせいのやろう！")
+    if handle is not None:
+        handle.join()
     robot.show_score(game.state.palmimo_score)
 
     game.start()
@@ -75,7 +77,9 @@ def main() -> None:
             
             if game.state.turn.value == "user":
                 print("########## ユーザのターン #############")
-                speaker.say("いっせいの！")
+                handle = speaker.say("いっせいの！")
+                if handle is not None:
+                    handle.join()
                 try:
                     frame, timestamp = receiver.get_frame()
                     observation = detector.process(frame, timestamp)
@@ -91,8 +95,9 @@ def main() -> None:
                 maximum = len(raised) + game.palmimo_remaining
                 #declared = voice_input.listen_number(maximum=maximum,)
                 declared = voice_input.choose_palmimo_number(maximum)
-                speaker.say(str(declared))
-
+                handle = speaker.say(str(declared))
+                if handle is not None:
+                        handle.join()
                 result = game.play_user_turn(declared, raised)
 
                 print(
@@ -102,18 +107,24 @@ def main() -> None:
 
                 if result.matched:
                     print(f"一致！ ユーザーの{result.removed}の手を下ろします。")
-                    speaker.say("当たり！")
+                    handle = speaker.say("当たり！")
                 else:
                     print("はずれ！")
-                    speaker.say("残念！")
+                    handle = speaker.say("残念！")
+                if handle is not None:
+                    handle.join()
 
             else:
                 print("########## Palmimoのターン #############")
-                speaker.say("いっせいの！")
+                handle = speaker.say("いっせいの！")
+                if handle is not None:
+                    handle.join()
                 raised_legs = choose_legs(game.state.palmimo_legs)
                 maximum = self_maximum = game.user_remaining + len(raised_legs)
                 declared = voice_input.choose_palmimo_number(maximum)
-                speaker.say(str(declared))
+                handle = speaker.say(str(declared))
+                if handle is not None:
+                    handle.join()
                 try:
                     frame, timestamp = receiver.get_frame()
                     observation = detector.process(frame, timestamp)
@@ -137,16 +148,22 @@ def main() -> None:
                 if result.matched:
                     print(f"一致！ Palmimoの{result.removed}の足を下ろします。")
                     robot.show_score(game.state.palmimo_score)
-                    speaker.say("やった！")
+                    handle = speaker.say("やった！")
+                    if handle is not None:
+                        handle.join()
                 else:
-                    speaker.say("はずれ！")
+                    handle = speaker.say("はずれ！")
+                    if handle is not None:
+                        handle.join()
 
         if game.state.status == GameStatus.USER_WON:
-            speaker.say("やったね！あなたの勝ち！")
+            handle = speaker.say("やったね！あなたの勝ち！")
             print("USER WINS")
         else:
-            speaker.say("ぼくの勝ち！また遊ぼうね！")
+            handle = speaker.say("ぼくの勝ち！また遊ぼうね！")
             print("PALMIMO WINS")
+        if handle is not None:
+            handle.join()
 
     except (KeyboardInterrupt, EOFError):
         print("\nゲームを中断します。")
